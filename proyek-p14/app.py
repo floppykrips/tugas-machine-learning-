@@ -1,8 +1,13 @@
 """Aplikasi Streamlit: Prediksi Risiko Diabetes. Jalankan: streamlit run app.py"""
 import json
+from pathlib import Path
+
 import joblib
 import pandas as pd
 import streamlit as st
+
+# Folder tempat app.py berada (supaya path file benar di Streamlit Cloud)
+BASE_DIR = Path(__file__).parent
 
 st.set_page_config(page_title="GlucoCheck - Deteksi Diabetes", page_icon="🩸", layout="wide")
 
@@ -61,17 +66,19 @@ def add_features(d):
 
 @st.cache_resource
 def muat_model():
-    return joblib.load("model_diabetes.pkl")
+    return joblib.load(BASE_DIR / "model_diabetes.pkl")
 
 @st.cache_data
 def muat_metrik():
-    with open("metrik.json") as f:
+    with open(BASE_DIR / "metrik.json") as f:
         return json.load(f)
 
 try:
     model, info = muat_model(), muat_metrik()
 except FileNotFoundError:
-    st.error("model_diabetes.pkl belum ada. Jalankan dulu: python train_model.py")
+    st.error(f"model_diabetes.pkl / metrik.json tidak ditemukan di folder {BASE_DIR}. "
+             "Pastikan kedua file itu ada di folder yang sama dengan app.py "
+             "(atau jalankan dulu: python train_model.py)")
     st.stop()
 
 # ---------- HERO ----------
