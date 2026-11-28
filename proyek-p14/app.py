@@ -85,7 +85,7 @@ except FileNotFoundError:
 st.markdown("""
 <div class="hero">
   <div class="badge">🩸 Machine Learning • Skrining Dini</div>
-  <h1>GlucoCheck</h1>
+  <h1>Cek Diabetes lu Biar Kaki Ga Ilang</h1>
   <p>Perkirakan risiko diabetes Anda dari 8 indikator kesehatan, hasil dalam hitungan detik.</p>
 </div>
 """, unsafe_allow_html=True)
