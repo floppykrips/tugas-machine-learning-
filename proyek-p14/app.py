@@ -112,7 +112,7 @@ div.stButton > button:focus {color: white;}
 
 .disclaimer {background: #fff7e6; border-left: 5px solid #f59e0b; padding: 14px 18px;
   border-radius: 10px; color: #7a4d00; font-size: .9rem; margin-top: 24px;}
-.footer {text-align: center; color: #8aa0b4; padding: 32px 0 12px 0; font-size: .85rem;}
+.footer {text-align: center; color: #5b7186; padding: 32px 0 12px 0; font-size: .85rem; line-height: 1.7;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -404,4 +404,5 @@ with tab4:
 
 html('<div class="disclaimer"><b>Penting:</b> aplikasi ini hanya untuk edukasi dan bukan '
      'pengganti diagnosis dokter.</div>')
-html('<div class="footer">Dibuat oleh Bagas Pratama • NPM 202343500161 • Machine Learning</div>')
+html('<div class="footer">Dibuat oleh <b>Bagas Pratama Putra</b> • NPM 202343500161<br>'
+     'Dosen Pengampu: Nurfidah Dwitiyanti, M.Si</div>')
