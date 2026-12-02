@@ -41,6 +41,19 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
   background: rgba(255,255,255,.85); border-radius: 22px; border: 1px solid #e3edf6;
   box-shadow: 0 8px 28px rgba(15,42,67,.07);}
 
+/* bagian Cek Risiko: semua teks formulir (label, angka di samping slider, isian) berwarna hitam */
+[data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label,
+[data-testid="stSlider"] p, [data-testid="stSlider"] label,
+[data-testid="stSlider"] [data-testid="stTickBarMin"],
+[data-testid="stSlider"] [data-testid="stTickBarMax"],
+[data-testid="stSlider"] [data-testid="stSliderThumbValue"],
+[data-testid="stNumberInput"] label p, [data-testid="stNumberInput"] button,
+[data-testid="stExpander"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stExpander"] [data-testid="stMarkdownContainer"] strong {color: #000 !important;}
+[data-testid="stNumberInput"] input {color: #000 !important; -webkit-text-fill-color: #000 !important;
+  background: #fff !important;}
+[data-testid="stTooltipIcon"] svg {color: #000 !important;}
+
 /* hero */
 .hero {background: linear-gradient(135deg, #0ea5a4 0%, #2563eb 100%); color: white;
   padding: 60px 40px 84px 40px; border-radius: 0 0 36px 36px; margin: 0 -1rem 0 -1rem;
@@ -132,6 +145,22 @@ def tabel_html(header, baris, tebal=None):
     html(f'<div class="tbl-wrap"><table class="tbl"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>')
 
 
+NAMA_MODEL = {
+    "logistic regression": "Regresi Logistik",
+    "random forest": "Hutan Acak",
+    "gradient boosting": "Peningkat Gradien",
+    "decision tree": "Pohon Keputusan",
+    "svm": "Mesin Vektor Pendukung (SVM)",
+    "knn": "K-Tetangga Terdekat (KNN)",
+    "naive bayes": "Naive Bayes",
+}
+
+
+def nama_model(n):
+    """Terjemahkan nama model ke bahasa Indonesia (kalau tidak dikenal, pakai nama aslinya)."""
+    return NAMA_MODEL.get(str(n).strip().lower(), n)
+
+
 def add_features(d):
     """Fitur turunan (harus sama persis di training dan di aplikasi)."""
     d = d.copy()
@@ -162,7 +191,7 @@ def catatan_input(v):
         out.append(("🟢", f"Glukosa {g} mg/dL masih di rentang normal (< 140)."))
     b = v["bmi"]
     ikon = "🟢" if 18.5 <= b < 25 else ("🟡" if b < 18.5 else "🟠")
-    out.append((ikon, f"BMI {b:.1f} termasuk kategori {kategori_bmi(b)}."))
+    out.append((ikon, f"IMT {b:.1f} termasuk kategori {kategori_bmi(b)}."))
     if v["tekanan"] >= 90:
         out.append(("🟠", f"Tekanan darah diastolik {v['tekanan']} mm Hg tergolong tinggi (≥ 90)."))
     else:
@@ -196,7 +225,7 @@ except FileNotFoundError:
 # ---------- HERO ----------
 html("""
 <div class="hero">
-  <div class="badge">🩸 Machine Learning • Skrining Dini</div>
+  <div class="badge">🩸 Pembelajaran Mesin • Skrining Dini</div>
   <h1>Cek Diabetes</h1>
   <p>Perkirakan risiko diabetes kamu dari 8 indikator kesehatan. Gratis, cepat,
   dan hasilnya langsung keluar dalam hitungan detik.</p>
@@ -204,8 +233,8 @@ html("""
 """)
 
 m = info["metrik"][info["terbaik"]]
-ubin = [("🧠", info["terbaik"], "Model terbaik"), ("🎯", f"{m['recall']:.0%}", "Recall"),
-        ("📈", f"{m['roc_auc']:.2f}", "ROC-AUC"), ("🗂️", f"{info['n_data']} pasien", "Data latih")]
+ubin = [("🧠", nama_model(info["terbaik"]), "Model terbaik"), ("🎯", f"{m['recall']:.0%}", "Sensitivitas"),
+        ("📈", f"{m['roc_auc']:.2f}", "AUC-ROC"), ("🗂️", f"{info['n_data']} pasien", "Data latih")]
 for kol, (ic, nilai, label) in zip(st.columns(4), ubin):
     with kol:
         html(f'<div class="stat"><div class="stat-ic">{ic}</div>'
@@ -224,19 +253,19 @@ with tab1:
       <div class="card"><span class="num">1</span><h4>Isi data</h4>
         <p>Masukkan hasil pemeriksaan terakhir kamu di formulir di bawah.</p></div>
       <div class="card"><span class="num">2</span><h4>Klik prediksi</h4>
-        <p>Model machine learning menghitung probabilitas risiko diabetes.</p></div>
+        <p>Model pembelajaran mesin menghitung probabilitas risiko diabetes.</p></div>
       <div class="card"><span class="num">3</span><h4>Baca hasilnya</h4>
         <p>Lihat probabilitas dan catatan dari data kamu, lalu konsultasi ke tenaga kesehatan.</p></div>
     </div>
     """)
 
-    with st.expander("🧮 Belum tahu BMI kamu? Hitung di sini"):
+    with st.expander("🧮 Belum tahu IMT (Indeks Massa Tubuh) kamu? Hitung di sini"):
         x, y = st.columns(2)
         bb = x.number_input("Berat badan (kg)", 20.0, 250.0, 60.0, 0.5)
         tb = y.number_input("Tinggi badan (cm)", 100.0, 230.0, 165.0, 0.5)
         bmi_hitung = bb / (tb / 100) ** 2
-        st.markdown(f"BMI kamu **{bmi_hitung:.1f}** (kategori: {kategori_bmi(bmi_hitung)}). "
-                    "Geser slider BMI di formulir ke angka ini.")
+        st.markdown(f"IMT kamu **{bmi_hitung:.1f}** (kategori: {kategori_bmi(bmi_hitung)}). "
+                    "Geser slider IMT di formulir ke angka ini.")
 
     with st.container(border=True):
         a, b = st.columns(2)
@@ -249,7 +278,7 @@ with tab1:
                                 "Normal < 140, prediabetes 140–199, diabetes ≥ 200.")
         tekanan = b.slider("Tekanan darah diastolik (mm Hg)", 30, 130, 72,
                            help="Angka bawah pada hasil tensi. Umumnya < 80 dianggap normal, ≥ 90 tinggi.")
-        tinggi_bb = a.slider("BMI (kg/m²)", 12.0, 70.0, 26.0, 0.1,
+        tinggi_bb = a.slider("IMT / Indeks Massa Tubuh (kg/m²)", 12.0, 70.0, 26.0, 0.1,
                              help="Berat (kg) dibagi tinggi (m) kuadrat. 18,5–24,9 normal, ≥ 25 berlebih, ≥ 30 obesitas.")
         insulin = b.slider("Insulin serum 2 jam (µU/mL)", 0, 850, 80,
                            help="Kadar insulin 2 jam setelah tes glukosa. Geser ke 0 jika tidak tahu "
@@ -257,7 +286,7 @@ with tab1:
         kulit = a.slider("Ketebalan lipatan kulit (mm)", 0, 100, 20,
                          help="Ketebalan lipatan kulit trisep (lengan atas), perkiraan lemak tubuh. "
                               "Geser ke 0 jika tidak tahu.")
-        dpf = b.slider("Diabetes Pedigree Function (riwayat keluarga)", 0.05, 2.5, 0.4, 0.01,
+        dpf = b.slider("Skor Riwayat Keluarga Diabetes", 0.05, 2.5, 0.4, 0.01,
                        help="Skor yang menggambarkan kuatnya riwayat diabetes di keluarga. "
                             "Makin tinggi, makin besar faktor keturunan.")
         klik = st.button("🔍 Prediksi Sekarang")
@@ -355,9 +384,9 @@ with tab3:
              "Diukur memakai kaliper oleh tenaga kesehatan.", "Isi 0 jika tidak tahu."],
             ["<b>Insulin serum 2 jam</b>", "Kadar hormon insulin 2 jam setelah tes glukosa.",
              "Kisaran umum sekitar 16–166 µU/mL. Isi 0 jika tidak tahu."],
-            ["<b>BMI</b>", "Indeks massa tubuh = berat (kg) / tinggi (m)².",
+            ["<b>Indeks Massa Tubuh (IMT)</b>", "Indeks massa tubuh = berat (kg) / tinggi (m)².",
              "&lt; 18,5 kurus<br>18,5–24,9 normal<br>25–29,9 berlebih<br>≥ 30 obesitas"],
-            ["<b>Diabetes Pedigree Function</b>", "Skor yang menghitung seberapa kuat riwayat diabetes di keluarga.",
+            ["<b>Skor Riwayat Keluarga Diabetes</b>", "Skor yang menghitung seberapa kuat riwayat diabetes di keluarga.",
              "Rata-rata data latih sekitar 0,47. Makin tinggi, faktor keturunan makin kuat."],
         ],
     )
@@ -375,23 +404,23 @@ with tab4:
     baris = []
     for n in nama_urut:
         v = info["metrik"][n]
-        label = ("🏆 " if n == info["terbaik"] else "") + n
+        label = ("🏆 " if n == info["terbaik"] else "") + nama_model(n)
         baris.append([label] + [f"{float(v[k]):.3f}" for k in ("akurasi", "precision", "recall", "f1", "roc_auc")])
-    tabel_html(["Model", "Akurasi", "Precision", "Recall", "F1", "ROC-AUC"], baris,
+    tabel_html(["Model", "Akurasi", "Presisi", "Sensitivitas (Recall)", "Skor F1", "AUC-ROC"], baris,
                tebal=nama_urut.index(info["terbaik"]))
-    st.caption(f"Model terbaik dipilih dari recall tertinggi, lalu F1: **{info['terbaik']}**. "
-               "Dataset: Pima Indians Diabetes (Kaggle/UCI).")
+    st.caption(f"Model terbaik dipilih dari sensitivitas (recall) tertinggi, lalu skor F1: **{nama_model(info['terbaik'])}**. "
+               "Kumpulan data: Pima Indians Diabetes (Kaggle/UCI).")
 
     html("""
     <div class="section-title">Cara membaca metrik</div>
     <div class="grid2">
-      <div class="card"><h4>🎯 Recall</h4><p>Dari semua orang yang benar-benar diabetes, berapa persen yang berhasil
+      <div class="card"><h4>🎯 Sensitivitas (Recall)</h4><p>Dari semua orang yang benar-benar diabetes, berapa persen yang berhasil
         terdeteksi. Dibuat prioritas karena kasus yang terlewat lebih berbahaya.</p></div>
-      <div class="card"><h4>🔎 Precision</h4><p>Dari semua orang yang diprediksi diabetes, berapa persen yang memang diabetes.</p></div>
+      <div class="card"><h4>🔎 Presisi</h4><p>Dari semua orang yang diprediksi diabetes, berapa persen yang memang diabetes.</p></div>
       <div class="card"><h4>✅ Akurasi</h4><p>Persentase seluruh prediksi (positif dan negatif) yang benar.</p></div>
-      <div class="card"><h4>⚖️ F1</h4><p>Gabungan precision dan recall dalam satu angka. Makin dekat ke 1, makin seimbang.</p></div>
-      <div class="card"><h4>📈 ROC-AUC</h4><p>Kemampuan model membedakan yang diabetes dan tidak. 0,5 setara menebak, 1,0 sempurna.</p></div>
-      <div class="card"><h4>🧬 Cara kerja</h4><p>Model belajar pola dari data pasien (glukosa, BMI, usia, dan lainnya),
+      <div class="card"><h4>⚖️ Skor F1</h4><p>Gabungan presisi dan sensitivitas dalam satu angka. Makin dekat ke 1, makin seimbang.</p></div>
+      <div class="card"><h4>📈 AUC-ROC</h4><p>Kemampuan model membedakan yang diabetes dan tidak. 0,5 setara menebak, 1,0 sempurna.</p></div>
+      <div class="card"><h4>🧬 Cara kerja</h4><p>Model belajar pola dari data pasien (glukosa, IMT, usia, dan lainnya),
         lalu menghitung probabilitas untuk data baru yang kamu isi.</p></div>
     </div>
     <div class="section-title">Keterbatasan</div>
